@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nidhi Creative art classes | Admin Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-body">
+<nav class="navbar">
+  <h2 class="logo">🎨 Nidhi Creative art classes</h2>
+  <a href="{{ url_for('website_home') }}" class="course-link">View Website</a>
+</nav>
+{% if not logged_in %}
+<section class="admin-login">
+  <h2>Admin Login</h2>
+  <p>Enter your password to manage Nidhi Creative art classes.</p>
+  <form action="{{ url_for('admin_login') }}" method="POST">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <input type="password" name="password" placeholder="Admin Password" autocomplete="current-password" required>
+    <button type="submit" class="btn">Login</button>
+  </form>
+</section>
+{% else %}
+<main class="admin-dashboard">
+  <div class="admin-heading">
+    <h1>Welcome to Nidhi Creative art classes Admin 🎨</h1>
+    <p><a href="#profile-photo-admin">Home Photo</a> · <a href="#site-settings">Edit About & Contact</a> · <a href="#gallery-admin">Gallery</a> · <a href="#achievements-admin">Achievements</a></p>
+    <form action="{{ url_for('admin_logout') }}" method="POST">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <button type="submit" class="admin-delete">Logout</button>
+    </form>
+  </div>
+
+
+  <!-- HOME PROFILE PHOTO MANAGER -->
+  <section class="admin-box" id="profile-photo-admin">
+    <h2>📷 Home Profile Photo — Upload / Change / Remove</h2>
+    <p class="admin-help">Ye photo Home page ke white circle mein dikhegi. JPG, PNG ya WEBP file select karo (maximum request size 35 MB; small photos recommended).</p>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin:20px 0">
+      {% if settings.home_profile_image %}
+        <img src="{{ url_for('static', filename='images/' ~ settings.home_profile_image) }}"
+             alt="Current home profile photo" style="width:170px;height:170px;border-radius:50%;object-fit:cover;border:4px solid #f4b5cf">
+      {% else %}
+        <div style="width:170px;height:170px;border-radius:50%;background:#fff0f5;display:flex;align-items:center;justify-content:center;font-size:46px" aria-label="Default home art icon">🖌️🎨</div>
+      {% endif %}
+      <p class="admin-help">{{ 'Current uploaded profile photo' if settings.home_profile_image else 'No admin photo uploaded yet. Default image or emoji will show.' }}</p>
+    </div>
+    <form action="{{ url_for('save_home_profile_photo') }}" method="POST" enctype="multipart/form-data" class="admin-form">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label for="profile-photo-upload">Choose New Home Profile Photo</label>
+      <input id="profile-photo-upload" name="profile_photo" type="file" accept=".jpg,.jpeg,.png,.webp" class="image-input" onchange="previewImage(this)">
+      <img class="upload-preview" alt="New home profile photo preview" style="display:none;width:170px;height:170px;object-fit:cover;border-radius:50%">
+      {% if settings.home_profile_image %}
+      <label class="checkbox-label"><input type="checkbox" name="remove_profile_photo" value="1"> Remove uploaded profile photo (restore default)</label>
+      {% endif %}
+      <button type="submit" class="btn">💾 Save Home Profile Photo</button>
+    </form>
+  </section>
+
+  <section class="admin-box" id="site-settings">
+    <h2>✏️ Edit Website Text, About & Contact</h2>
+    <p class="admin-help">Edit or clear these fields and click Save. Empty optional fields will disappear from the website where appropriate.</p>
+    <form action="{{ url_for('save_site_settings') }}" method="POST" class="admin-form">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label for="set-tagline">Hero tagline</label>
+      <input id="set-tagline" name="tagline" type="text" maxlength="4000" value="{{ settings.tagline }}">
+      <label for="set-hero_heading">Main heading</label>
+      <input id="set-hero_heading" name="hero_heading" type="text" maxlength="4000" value="{{ settings.hero_heading }}">
+      <label for="set-hero_description">Homepage introduction</label>
+      <textarea id="set-hero_description" name="hero_description" maxlength="4000">{{ settings.hero_description }}</textarea>
+      <label for="set-about_heading">About section heading</label>
+      <input id="set-about_heading" name="about_heading" type="text" maxlength="4000" value="{{ settings.about_heading }}">
+      <label for="set-about_text">About section text</label>
+      <textarea id="set-about_text" name="about_text" maxlength="4000">{{ settings.about_text }}</textarea>
+      <label for="set-gallery_heading">Art Gallery heading</label>
+      <input id="set-gallery_heading" name="gallery_heading" type="text" maxlength="4000" value="{{ settings.gallery_heading }}">
+      <label for="set-gallery_description">Art Gallery introduction</label>
+      <textarea id="set-gallery_description" name="gallery_description" maxlength="4000">{{ settings.gallery_description }}</textarea>
+      <label for="set-achievements_heading">Achievements heading</label>
+      <input id="set-achievements_heading" name="achievements_heading" type="text" maxlength="4000" value="{{ settings.achievements_heading }}">
+      <label for="set-achievements_description">Achievements introduction</label>
+      <textarea id="set-achievements_description" name="achievements_description" maxlength="4000">{{ settings.achievements_description }}</textarea>
+      <label for="set-contact_heading">Contact heading</label>
+      <input id="set-contact_heading" name="contact_heading" type="text" maxlength="4000" value="{{ settings.contact_heading }}">
+      <label for="set-contact_description">Contact message</label>
+      <textarea id="set-contact_description" name="contact_description" maxlength="4000">{{ settings.contact_description }}</textarea>
+      <label for="set-contact_email">Contact email</label>
+      <input id="set-contact_email" name="contact_email" type="text" maxlength="4000" value="{{ settings.contact_email }}">
+      <label for="set-contact_phone">Contact phone</label>
+      <input id="set-contact_phone" name="contact_phone" type="text" maxlength="4000" value="{{ settings.contact_phone }}">
+      <label for="set-contact_address">Contact address</label>
+      <textarea id="set-contact_address" name="contact_address" maxlength="4000">{{ settings.contact_address }}</textarea>
+      <label for="set-contact_button">Contact button text</label>
+      <input id="set-contact_button" name="contact_button" type="text" maxlength="4000" value="{{ settings.contact_button }}">
+      <button type="submit" class="btn">💾 Save Website Text & Contact</button>
+    </form>
+  </section>
+
+  <!-- ================= ART GALLERY MANAGEMENT ================= -->
+  <section id="gallery-admin" aria-labelledby="gallery-admin-title">
+    <h2 class="admin-section-title" id="gallery-admin-title">🖼️ Manage Art Gallery</h2>
+
+    <div class="admin-box" id="gallery-add-form">
+      <h2>➕ Add New Art</h2>
+      <p class="admin-help">Apni artwork ki heading aur description likho; photo, video ya dono upload karo.</p>
+      <form action="{{ url_for('save_gallery_item') }}" method="POST" enctype="multipart/form-data" class="admin-form">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+
+        <label for="gallery-add-title">Artwork Heading / Title</label>
+        <input id="gallery-add-title" type="text" name="title" maxlength="200" placeholder="e.g. Watercolor Painting">
+
+        <label for="gallery-add-description">Artwork Description</label>
+        <textarea id="gallery-add-description" name="description" maxlength="3000" placeholder="Artwork ke baare mein likho"></textarea>
+
+        <label for="gallery-add-image">Upload Art Photo (JPG, PNG, WEBP)</label>
+        <input id="gallery-add-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp" class="image-input" onchange="previewImage(this)">
+        <img class="upload-preview" alt="Selected artwork photo preview" style="display:none">
+
+        <label for="gallery-add-video">Upload Art Video (MP4 / WEBM, max 30 MB)</label>
+        <input id="gallery-add-video" name="video" type="file" accept=".mp4,.webm,video/mp4,video/webm" class="image-input" onchange="previewVideo(this)">
+        <video class="admin-media-preview" controls preload="metadata" style="display:none"></video>
+
+        <p class="admin-help">At least one photo or video select karna zaroori hai.</p>
+        <button type="submit" class="btn">➕ Add Artwork to Gallery</button>
+      </form>
+    </div>
+
+    <h2 class="admin-section-title">Existing Gallery Artworks</h2>
+    <div class="admin-course-list">
+      {% for artwork in gallery %}
+      <article class="admin-box">
+        <h3>{{ artwork.title or ('Gallery item #' ~ artwork.id) }}</h3>
+        {% if artwork.image %}
+        <img class="admin-current-image" src="{{ url_for('static', filename=('' if artwork.image in ['painting1.png','cg_art.jpg','painting2.png'] else 'images/') ~ artwork.image) }}" alt="{{ artwork.title or 'Current artwork' }}">
+        {% endif %}
+        {% if artwork.video %}
+        <video class="admin-media-preview" controls preload="metadata"><source src="{{ url_for('static', filename='videos/' ~ artwork.video) }}" type="{{ 'video/webm' if artwork.video.endswith('.webm') else 'video/mp4' }}"></video>
+        {% endif %}
+        <form action="{{ url_for('save_gallery_item') }}" method="POST" enctype="multipart/form-data" class="admin-form">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <input type="hidden" name="id" value="{{ artwork.id }}">
+          <label>Artwork Heading <input type="text" name="title" maxlength="200" value="{{ artwork.title or '' }}"></label>
+          <label>Description <textarea name="description" maxlength="3000">{{ artwork.description or '' }}</textarea></label>
+          <label>Replace Photo <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="image-input" onchange="previewImage(this)"></label>
+          <img class="upload-preview" alt="Replacement photo preview" style="display:none">
+          {% if artwork.image %}<label class="checkbox-label"><input type="checkbox" name="remove_image" value="1"> Remove existing photo</label>{% endif %}
+          <label>Replace Video <input type="file" name="video" accept=".mp4,.webm,video/mp4,video/webm" class="image-input" onchange="previewVideo(this)"></label>
+          <video class="admin-media-preview" controls preload="metadata" style="display:none"></video>
+          {% if artwork.video %}<label class="checkbox-label"><input type="checkbox" name="remove_video" value="1"> Remove existing video</label>{% endif %}
+          <p class="admin-help">Nayi file select nahi karoge toh purani media rahegi. Kam se kam ek photo/video rehna chahiye.</p>
+          <button type="submit" class="btn">💾 Save Gallery Changes</button>
+        </form>
+        <form action="{{ url_for('delete_gallery_item', id=artwork.id) }}" method="POST" onsubmit="return confirm('Permanently delete this gallery item?')">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <button type="submit" class="admin-delete">🗑️ Delete Artwork</button>
+        </form>
+      </article>
+      {% else %}
+      <div class="admin-box"><p class="admin-help">Abhi gallery mein koi artwork nahi hai. Upar se Add New Art karo.</p></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="admin-box" id="add-course">
+    <h2>➕ Add New Drawing Course</h2>
+    <form action="{{ url_for('save_course') }}" method="POST" enctype="multipart/form-data" class="admin-form">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label for="course-name">Course Name</label>
+      <input id="course-name" type="text" name="name" placeholder="Enter Course Name" required>
+      <label for="course-level">Course Level</label>
+      <select id="course-level" name="level" required><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+      <label for="course-desc">Course Description</label>
+      <textarea id="course-desc" name="description" placeholder="Write course details here"></textarea>
+      <label for="course-age">Age Group</label>
+      <input id="course-age" name="age_group" type="text" placeholder="Example: 5-12 Years">
+      <label for="course-duration">Course Duration</label>
+      <input id="course-duration" name="duration" type="text" placeholder="Example: 3 Months">
+      <label for="course-fees">Course Fees</label>
+      <input id="course-fees" name="fees" type="text" placeholder="Contact for Fees">
+      <label for="course-photo">Upload Course Photo (JPG, PNG, WEBP)</label>
+      <input id="course-photo" name="image" type="file" accept=".jpg,.jpeg,.png,.webp" class="image-input" onchange="previewImage(this)">
+      <img class="upload-preview" alt="Course preview" style="display:none">
+      <button type="submit" class="btn">➕ Add New Course</button>
+    </form>
+  </section>
+
+  <h2 class="admin-section-title">Manage Existing Courses</h2>
+  <div class="admin-course-list">
+    {% for course in courses %}
+    <article class="admin-box">
+      <h3>Course #{{ course.id }}: {{ course.name }}</h3>
+      <form action="{{ url_for('save_course') }}" method="POST" enctype="multipart/form-data" class="admin-form">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <input type="hidden" name="id" value="{{ course.id }}">
+        <label>Course Name <input type="text" name="name" value="{{ course.name }}" required></label>
+        <label>Level <select name="level">{% for level in ['Beginner','Intermediate','Advanced'] %}<option value="{{ level }}" {% if course.level == level %}selected{% endif %}>{{ level }}</option>{% endfor %}</select></label>
+        <label>Description <textarea name="description">{{ course.description or '' }}</textarea></label>
+        <label>Age Group <input type="text" name="age_group" value="{{ course.age_group or '' }}"></label>
+        <label>Duration <input type="text" name="duration" value="{{ course.duration or '' }}"></label>
+        <label>Fees <input type="text" name="fees" value="{{ course.fees or '' }}"></label>
+        {% if course.image %}<img class="admin-current-image" src="{{ url_for('static', filename='images/' ~ course.image) }}" alt="Current photo of {{ course.name }}">{% endif %}
+        <label>Change Course Photo <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="image-input" onchange="previewImage(this)"></label>
+        <img class="upload-preview" alt="New course photo preview" style="display:none">
+        <p class="admin-help">Leave empty to keep existing photo.</p>
+        <button type="submit" class="btn">Save Changes</button>
+      </form>
+      <form action="{{ url_for('admin_delete', id=course.id) }}" method="POST" onsubmit="return confirm('Delete this course?')">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <button type="submit" class="admin-delete">Delete Course</button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+
+  <section id="achievements-admin">
+    <h2 class="admin-section-title">🏆 Manage Our Achievements</h2>
+    <div class="admin-box">
+      <h2>➕ Add New Achievement</h2>
+      <p class="admin-help">Add an award, certificate, competition achievement, or class event. Upload a photo, video, or both. Video maximum 30 MB (MP4/WEBM).</p>
+      <form action="{{ url_for('save_achievement') }}" method="POST" enctype="multipart/form-data" class="admin-form">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <label>Achievement Heading / Title <input name="title" type="text" maxlength="200" placeholder="e.g. First Prize in Painting Competition" required></label>
+        <label>Achievement Date <input name="achievement_date" type="date"></label>
+        <label>Description <textarea name="description" maxlength="3000" placeholder="Write details about the award or event"></textarea></label>
+        <label>Upload Photo <input name="image" type="file" accept=".jpg,.jpeg,.png,.webp" class="image-input" onchange="previewImage(this)"></label>
+        <img class="upload-preview" alt="Achievement photo preview" style="display:none">
+        <label>Upload Video (MP4/WEBM, max 30 MB) <input name="video" type="file" accept=".mp4,.webm,video/mp4,video/webm" class="image-input" onchange="previewVideo(this)"></label>
+        <video class="admin-media-preview" controls style="display:none"></video>
+        <button type="submit" class="btn">🏆 Publish Achievement</button>
+      </form>
+    </div>
+    <h2 class="admin-section-title">Existing Achievements</h2>
+    <div class="admin-achievements-list">
+      {% for achievement in achievements %}
+      <article class="admin-box admin-achievement-card">
+        <h3>{{ achievement.title }}</h3>
+        {% if achievement.image %}<img src="{{ url_for('static', filename='images/' ~ achievement.image) }}" alt="{{ achievement.title }}">{% endif %}
+        {% if achievement.video %}<video class="admin-media-preview" controls preload="metadata"><source src="{{ url_for('static', filename='videos/' ~ achievement.video) }}" type="{{ 'video/webm' if achievement.video.endswith('.webm') else 'video/mp4' }}"></video>{% endif %}
+        <form action="{{ url_for('save_achievement') }}" method="POST" enctype="multipart/form-data" class="admin-form">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <input type="hidden" name="id" value="{{ achievement.id }}">
+          <label>Heading <input name="title" type="text" maxlength="200" value="{{ achievement.title }}" required></label>
+          <label>Date <input name="achievement_date" type="date" value="{{ achievement.achievement_date or '' }}"></label>
+          <label>Description <textarea name="description" maxlength="3000">{{ achievement.description or '' }}</textarea></label>
+          <label>Replace Photo <input name="image" type="file" accept=".jpg,.jpeg,.png,.webp" class="image-input" onchange="previewImage(this)"></label>
+          <img class="upload-preview" alt="New photo preview" style="display:none">
+          {% if achievement.image %}<label class="checkbox-label"><input type="checkbox" name="remove_image" value="1"> Remove existing photo</label>{% endif %}
+          <label>Replace Video <input name="video" type="file" accept=".mp4,.webm,video/mp4,video/webm" class="image-input" onchange="previewVideo(this)"></label>
+          <video class="admin-media-preview" controls style="display:none"></video>
+          {% if achievement.video %}<label class="checkbox-label"><input type="checkbox" name="remove_video" value="1"> Remove existing video</label>{% endif %}
+          <p class="admin-help">Leave a file input empty to keep its current media. At least one photo or video must remain.</p>
+          <button type="submit" class="btn">Save Achievement Changes</button>
+        </form>
+        <form action="{{ url_for('delete_achievement', id=achievement.id) }}" method="POST" onsubmit="return confirm('Permanently delete this achievement and its media?')">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <button type="submit" class="admin-delete">Delete Achievement</button>
+        </form>
+      </article>
+      {% else %}<p class="admin-help">No achievements yet. Add your first award or event above.</p>{% endfor %}
+    </div>
+  </section>
+</main>
+{% endif %}
+<script>
+function showPreview(input, selector, isVideo) {
+  const holder = input.closest('label') || input;
+  const target = holder.nextElementSibling && holder.nextElementSibling.matches(selector)
+    ? holder.nextElementSibling
+    : (input.nextElementSibling && input.nextElementSibling.matches(selector)
+       ? input.nextElementSibling : null);
+  if (!target) return;
+  if (target.dataset.previewUrl) {
+    URL.revokeObjectURL(target.dataset.previewUrl);
+    delete target.dataset.previewUrl;
+  }
+  target.removeAttribute('src');
+  const file = input.files && input.files[0];
+  if (!file || !(isVideo ? file.type.startsWith('video/') : file.type.startsWith('image/'))) {
+    target.style.display = 'none';
+    if (isVideo) target.load();
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  target.dataset.previewUrl = url;
+  target.src = url;
+  target.style.display = 'block';
+  if (isVideo) target.load();
+}
+function previewImage(input) { showPreview(input, '.upload-preview', false); }
+function previewVideo(input) { showPreview(input, 'video.admin-media-preview', true); }
+</script>
+</body>
+</html>

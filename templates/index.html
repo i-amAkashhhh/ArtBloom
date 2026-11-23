@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Nidhi Creative art classes: drawing, painting, traditional Indian art courses, student artworks and achievements.">
+    <title>Nidhi Creative art classes | Drawing &amp; Painting</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Home-circle photo: works with the existing style.css */
+        .hero-art .art-circle {
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            overflow: hidden;
+            padding: 0;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 15px 35px #00000015;
+        }
+        .home-circle-image {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .home-circle-fallback { font-size: 48px; text-align: center; }
+        @media (max-width: 600px) {
+            .hero-art .art-circle { width: 200px; height: 200px; }
+            .home-circle-fallback { font-size: 38px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 1. NAVIGATION -->
+    <nav class="navbar" aria-label="Main navigation">
+        <h2 class="logo">🎨 Nidhi Creative art classes</h2>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#courses">Courses</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#achievements">Achievements</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- 2. HOME -->
+        <section id="home" class="hero">
+            <div class="hero-content">
+                {% if settings.tagline %}<span class="tagline">{{ settings.tagline }}</span>{% endif %}
+                {% if settings.hero_heading %}<h1>{{ settings.hero_heading }}</h1>{% endif %}
+                {% if settings.hero_description %}<p>{{ settings.hero_description }}</p>{% endif %}
+                <a href="#courses" class="btn">Explore Our Courses</a>
+            </div>
+            <div class="hero-art">
+                <div class="art-circle">
+                    {% if settings.home_profile_image %}
+                    <img src="{{ url_for('static', filename='images/' ~ settings.home_profile_image) }}"
+                         alt="Nidhi Creative art classes home profile photo"
+                         class="home-circle-image">
+                    {% else %}
+                    <!-- Optional default photo at static/images/home_photo.jpg -->
+                    <img src="{{ url_for('static', filename='images/home_photo.jpg') }}"
+                         alt="Nidhi Creative art classes home photo"
+                         class="home-circle-image"
+                         onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+                    <span class="home-circle-fallback" hidden aria-label="Drawing and painting">🖌️ 🎨 🌈</span>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ABOUT -->
+        <section id="about" class="section">
+            {% if settings.about_heading %}<h2>{{ settings.about_heading }}</h2>{% endif %}
+            {% if settings.about_text %}<p class="section-text">{{ settings.about_text }}</p>{% endif %}
+        </section>
+
+        <!-- 4. COURSES -->
+        <section id="courses" class="section courses-section">
+            <h2>Our Drawing Courses</h2>
+            <p class="section-text">Explore our creative drawing and painting classes designed for young artists.</p>
+            <div class="course-container">
+                {% for course in courses %}
+                <article class="course-card">
+                    {% if course.image %}
+                    <img src="{{ url_for('static', filename='images/' ~ course.image) }}"
+                         alt="{{ course.name }}" class="course-image" loading="lazy">
+                    {% else %}
+                    <div class="course-icon" aria-hidden="true">🎨</div>
+                    {% endif %}
+                    <h3>{{ course.name }}</h3>
+                    <p>{{ course.description | default('Learn creative drawing and painting techniques.', true) }}</p>
+                    <p><strong>Level:</strong> {{ course.level }}</p>
+                    <p><strong>Age Group:</strong> {{ course.age_group | default('Contact us', true) }}</p>
+                    <p><strong>Duration:</strong> {{ course.duration | default('Contact us', true) }}</p>
+                    <p><strong>Fees:</strong> {{ course.fees | default('Contact for fees', true) }}</p>
+                    <a href="#contact" class="course-link">Enquire Now</a>
+                </article>
+                {% else %}
+                <p>No courses available at the moment.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- 5. ART GALLERY: Admin-managed -->
+        <section id="gallery" class="section">
+            {% if settings.gallery_heading %}<h2>{{ settings.gallery_heading }}</h2>{% endif %}
+            {% if settings.gallery_description %}<p class="section-text">{{ settings.gallery_description }}</p>{% endif %}
+            <div class="gallery-container">
+                {% for artwork in gallery %}
+                <article class="gallery-item">
+                    {% if artwork.video %}
+                    <video class="gallery-video" controls preload="metadata" playsinline
+                      {% if artwork.image %}poster="{{ url_for('static', filename=('' if artwork.image in ['painting1.png', 'cg_art.jpg', 'painting2.png'] else 'images/') ~ artwork.image) }}"{% endif %}>
+                      <source src="{{ url_for('static', filename='videos/' ~ artwork.video) }}"
+                              type="{{ 'video/webm' if artwork.video.endswith('.webm') else 'video/mp4' }}">
+                      Your browser does not support video playback.
+                    </video>
+                    {% elif artwork.image %}
+                    <img src="{{ url_for('static', filename=('' if artwork.image in ['painting1.png', 'cg_art.jpg', 'painting2.png'] else 'images/') ~ artwork.image) }}"
+                         alt="{{ artwork.title or 'Student artwork' }}" loading="lazy">
+                    {% endif %}
+                    {% if artwork.title %}<h3>{{ artwork.title }}</h3>{% endif %}
+                    {% if artwork.description %}<p>{{ artwork.description }}</p>{% endif %}
+                </article>
+                {% else %}
+                <p>Our art gallery will be updated soon!</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- 6. ACHIEVEMENTS -->
+        <section id="achievements" class="section achievements-section">
+            {% if settings.achievements_heading %}<h2>🏆 {{ settings.achievements_heading }}</h2>{% endif %}
+            {% if settings.achievements_description %}<p class="section-text">{{ settings.achievements_description }}</p>{% endif %}
+            <div class="achievements-container">
+                {% for achievement in achievements %}
+                <article class="achievement-card">
+                    {% if achievement.video %}
+                    <video class="achievement-video" controls preload="metadata" playsinline
+                           {% if achievement.image %}poster="{{ url_for('static', filename='images/' ~ achievement.image) }}"{% endif %}>
+                        <source src="{{ url_for('static', filename='videos/' ~ achievement.video) }}"
+                                type="{{ 'video/webm' if achievement.video.endswith('.webm') else 'video/mp4' }}">
+                        Your browser does not support video playback.
+                    </video>
+                    {% elif achievement.image %}
+                    <img class="achievement-image"
+                         src="{{ url_for('static', filename='images/' ~ achievement.image) }}"
+                         alt="{{ achievement.title }}" loading="lazy">
+                    {% else %}
+                    <div class="achievement-placeholder" aria-hidden="true">🏆</div>
+                    {% endif %}
+                    <div class="achievement-card-content">
+                        <h3>{{ achievement.title }}</h3>
+                        {% if achievement.achievement_date %}
+                        <p class="achievement-date">📅 {{ achievement.achievement_date }}</p>
+                        {% endif %}
+                        {% if achievement.description %}
+                        <p class="achievement-description">{{ achievement.description }}</p>
+                        {% endif %}
+                    </div>
+                </article>
+                {% else %}
+                <p class="achievements-empty">Our achievement photos and awards will be shared here soon!</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- 7. CONTACT -->
+        <section id="contact" class="section contact-section">
+            {% if settings.contact_heading %}<h2>{{ settings.contact_heading }}</h2>{% endif %}
+            {% if settings.contact_description %}<p>{{ settings.contact_description }}</p>{% endif %}
+            {% if settings.contact_phone %}<p>📞 {{ settings.contact_phone }}</p>{% endif %}
+            {% if settings.contact_email %}<p>✉️ {{ settings.contact_email }}</p>{% endif %}
+            {% if settings.contact_address %}<p>📍 {{ settings.contact_address }}</p>{% endif %}
+            {% if settings.contact_email %}
+            <a href="mailto:{{ settings.contact_email | urlencode }}" class="btn">{{ settings.contact_button or 'Contact Us' }}</a>
+            {% elif settings.contact_phone %}
+            <a href="tel:{{ settings.contact_phone | replace(' ', '') }}" class="btn">{{ settings.contact_button or 'Call Us' }}</a>
+            {% endif %}
+        </section>
+    </main>
+
+    <!-- 8. FOOTER -->
+    <footer>
+        <p>© 2026 Nidhi Creative art classes. All Rights Reserved.</p>
+        <p>Made with ❤️ and Creativity</p>
+    </footer>
+</body>
+</html>
