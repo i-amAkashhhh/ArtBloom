@@ -1,4 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.drawing/
 .env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+*.sqlite
+instance/
+.vscode/
+.idea/.env
 .env.*
 !.env.example
 .venv/
